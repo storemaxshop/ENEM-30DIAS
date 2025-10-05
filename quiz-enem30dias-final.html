@@ -1,0 +1,282 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Operação ENEM 30 Dias — Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue-1:#22d3ee; --blue-2:#2563eb; --dark:#0f172a;
+  --card:#ffffffee;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  background:linear-gradient(135deg,#3b82f6 0%,#60a5fa 50%,#0f172a 100%);
+  color:var(--dark);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+}
+.wrap{
+  width:100%; max-width:720px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.88));
+  border-radius:14px;
+  padding:22px;
+  box-shadow: 0 12px 36px rgba(2,6,23,0.5);
+}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;flex-direction:column}
+.brand h1{margin:0;font-size:20px;color:var(--dark);font-weight:700}
+.sub{margin-top:8px;font-size:13px;color:#334155}
+.progressWrap{width:260px}
+.progressMeta{font-weight:600;color:var(--dark);font-size:13px;margin-bottom:8px}
+.progressBar{height:12px;background:rgba(0,0,0,0.06);border-radius:999px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,0.12)}
+.progressFill{height:100%;background:linear-gradient(90deg,var(--blue-1),var(--blue-2),var(--dark));width:0%;transition:width 420ms ease}
+main{margin-top:16px}
+.card{background:var(--card);padding:18px;border-radius:12px}
+.question{font-size:20px;font-weight:600;color:var(--dark);margin-bottom:14px;line-height:1.3}
+.options{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.95);border:1px solid rgba(0,0,0,0.06);cursor:pointer;transition:transform .18s ease, box-shadow .18s ease}
+.opt:active{transform:translateY(2px)}
+.emoji{font-size:20px}
+.optLabel{flex:1;text-align:left;font-size:15px;color:#0f172a}
+.ctaWrap{display:flex;justify-content:center;margin-top:18px}
+.cta{background:linear-gradient(90deg,var(--blue-2),#0b1220);color:#fff;padding:14px 24px;border-radius:999px;border:none;font-weight:700;cursor:pointer;box-shadow:0 12px 30px rgba(2,6,23,0.45);transition:transform .22s ease,box-shadow .22s ease}
+.cta:active{transform:translateY(2px)}
+.small{font-size:14px;color:#1e293b;margin-top:12px;text-align:center}
+.entering{animation:enterPanel .42s ease-out}
+.leaving{animation:leavePanel .42s ease-in}
+@keyframes enterPanel{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes leavePanel{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-8px)}}
+@media (max-width:520px){
+  .wrap{padding:16px}
+  .progressWrap{width:140px}
+  .question{font-size:18px}
+}
+</style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="brand">
+        <h1>Operação ENEM 30 Dias</h1>
+        <div id="firstSub" class="sub" style="display:none">Responda rápido. Cada escolha te leva direto para o próximo passo.</div>
+      </div>
+      <div class="progressWrap" aria-hidden>
+        <div id="progressMeta" class="progressMeta">Passo 0 de 5</div>
+        <div class="progressBar"><div id="progressFill" class="progressFill" style="width:0%"></div></div>
+      </div>
+    </header>
+
+    <main id="stageArea" style="margin-top:16px">
+      <!-- content injected here -->
+    </main>
+  </div>
+
+<script>
+(() => {
+  const steps = [
+    { id:1, question: "Qual é seu maior desafio no ENEM hoje?", options:[
+      {emoji:"⏰", label:"Falta de tempo"},
+      {emoji:"📚", label:"Conteúdo acumulado"},
+      {emoji:"😴", label:"Falta de disciplina"},
+      {emoji:"😕", label:"Não sei por onde começar"},
+      {emoji:"💡", label:"Dificuldade em aprender"},
+    ]},
+    { id:2, question: "Quanto tempo você consegue estudar por dia?", options:[
+      {emoji:"⏳", label:"30 minutos"},
+      {emoji:"⏳", label:"1 hora"},
+      {emoji:"⏳", label:"2 horas"},
+      {emoji:"⏳", label:"3 horas ou mais"},
+    ]},
+    { id:3, question: "Qual matéria é mais difícil para você?", options:[
+      {emoji:"📐", label:"Matemática"},
+      {emoji:"📖", label:"Linguagens"},
+      {emoji:"🌍", label:"Ciências Humanas"},
+      {emoji:"🔬", label:"Ciências da Natureza"},
+      {emoji:"✍️", label:"Redação"},
+    ]},
+    { id:4, question: "Qual seria o resultado perfeito para você no ENEM?", options:[
+      {emoji:"🎯", label:"Passar na Federal"},
+      {emoji:"🏆", label:"Ficar entre os melhores da turma"},
+      {emoji:"📈", label:"Subir muito minha nota"},
+      {emoji:"💼", label:"Garantir a profissão dos sonhos"},
+      {emoji:"🥇", label:"Tirar uma nota de ouro na redação"},
+    ]},
+    { id:5, question: "Se tivesse acesso a um passo a passo pronto, você toparia aplicar nos próximos 30 dias?", options:[
+      {emoji:"🔥", label:"Sim, quero o plano agora!"},
+      {emoji:"🚀", label:"Claro, quero acelerar meus estudos"},
+      {emoji:"🎓", label:"Sim, se for prático e direto"},
+      {emoji:"💪", label:"Sim, estou comprometido(a)"},
+    ]},
+  ];
+
+  const totalSteps = steps.length;
+  let stage = 0; // 0..5 where 5 = CTA
+  let isLeaving = false;
+  let leaveTimeout = null;
+  const FADE_OUT_MS = 600;
+  let answers = [];
+
+  // audio: try local /sounds first, fallback to remote public files
+  const audioSources = {
+    clickLocal: "/sounds/click.mp3",
+    transLocal: "/sounds/transition.mp3",
+    finalLocal: "/sounds/final.mp3",
+    clickRemote: "https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3",
+    transRemote: "https://assets.mixkit.co/sfx/preview/mixkit-page-turn-491.mp3",
+    finalRemote: "https://assets.mixkit.co/sfx/preview/mixkit-unlock-game-notification-253.mp3"
+  };
+
+  const audio = {
+    click: new Audio(),
+    transition: new Audio(),
+    final: new Audio()
+  };
+
+  // try to load local; on error switch to remote
+  function tryLoad(src, el, fallback) {
+    el.src = src;
+    el.preload = 'auto';
+    el.addEventListener('error', () => { el.src = fallback; el.load(); });
+  }
+  tryLoad(audioSources.clickLocal, audio.click, audioSources.clickRemote);
+  tryLoad(audioSources.transLocal, audio.transition, audioSources.transRemote);
+  tryLoad(audioSources.finalLocal, audio.final, audioSources.finalRemote);
+  audio.click.volume = 0.6; audio.transition.volume = 0.45; audio.final.volume = 0.7;
+
+  // unlock audio on first gesture
+  function unlockAudio() {
+    [audio.click,audio.transition,audio.final].forEach(a=>{ a.play().catch(()=>{}); a.pause(); a.currentTime=0; });
+    window.removeEventListener('pointerdown', unlockAudio);
+    window.removeEventListener('keydown', unlockAudio);
+  }
+  window.addEventListener('pointerdown', unlockAudio, { once: true });
+  window.addEventListener('keydown', unlockAudio, { once: true });
+
+  const stageArea = document.getElementById('stageArea');
+  const progressFill = document.getElementById('progressFill');
+  const progressMeta = document.getElementById('progressMeta');
+  const firstSub = document.getElementById('firstSub');
+
+  function playSound(snd) {
+    try { snd.currentTime = 0; const p = snd.play(); if (p && p.catch) p.catch(()=>{}); } catch(e) {}
+  }
+
+  function clearPending() { if (leaveTimeout) { clearTimeout(leaveTimeout); leaveTimeout = null; } }
+
+  function goToNext() {
+    if (isLeaving) return;
+    clearPending();
+    isLeaving = true;
+    // animate out
+    const panel = stageArea.firstElementChild;
+    if (panel) { panel.classList.remove('entering'); panel.classList.add('leaving'); }
+    leaveTimeout = setTimeout(()=>{
+      stage = Math.min(totalSteps, stage + 1);
+      isLeaving = false;
+      renderStage();
+    }, FADE_OUT_MS);
+  }
+
+  function handleOptionPick(option) {
+    if (isLeaving) return;
+    answers.push(option);
+    playSound(audio.click);
+    // small delay to let click register visually
+    setTimeout(()=>{
+      playSound(audio.transition);
+      goToNext();
+    }, 180);
+  }
+
+  function handleCTAClick() {
+    playSound(audio.final);
+    // open checkout in new tab after short delay to let sound play
+    setTimeout(()=>{
+      window.open("https://checkout.wexoss.com/VCCL1O8SCC3E", "_blank");
+    }, 300);
+  }
+
+  function updateProgress() {
+    const display = Math.min(stage, totalSteps);
+    progressMeta.textContent = `Passo ${display} de ${totalSteps}`;
+    const pct = Math.round((stage / totalSteps) * 100);
+    progressFill.style.width = pct + '%';
+  }
+
+  function renderStage() {
+    updateProgress();
+    firstSub.style.display = stage === 0 ? 'block' : 'none';
+    stageArea.innerHTML = '';
+    if (stage < totalSteps) {
+      const s = steps[stage];
+      const sec = document.createElement('section');
+      sec.className = 'card entering';
+      const q = document.createElement('div');
+      q.className = 'question';
+      q.textContent = s.question;
+      sec.appendChild(q);
+      const opts = document.createElement('div');
+      opts.className = 'options';
+      s.options.forEach(o=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt';
+        btn.innerHTML = `<span class="emoji">${o.emoji}</span><span class="optLabel">${o.label}</span>`;
+        btn.onclick = ()=> handleOptionPick({step:s.id, choice:o.label});
+        opts.appendChild(btn);
+      });
+      sec.appendChild(opts);
+      stageArea.appendChild(sec);
+    } else {
+      const sec = document.createElement('section');
+      sec.className = 'card entering';
+      const q = document.createElement('div');
+      q.className = 'question';
+      q.innerHTML = `Agora é com você! ⚡<br/><span style="display:block;margin-top:8px;font-size:17px;font-weight:500;color:#1e293b">Garanta acesso ao método que já fez centenas de alunos virarem o jogo em apenas 30 dias.</span>`;
+      sec.appendChild(q);
+
+      const p = document.createElement('p');
+      p.className = 'small';
+      p.textContent = 'Esse é o mesmo passo a passo que transforma a forma como você estuda: simples, prático e totalmente focado nos resultados que o ENEM cobra.';
+      sec.appendChild(p);
+
+      const cw = document.createElement('div');
+      cw.className = 'ctaWrap';
+      const cta = document.createElement('button');
+      cta.className = 'cta';
+      cta.type = 'button';
+      cta.innerHTML = '<span style="margin-right:12px">💳</span>QUERO GARANTIR MEU ACESSO';
+      cta.onclick = handleCTAClick;
+      cw.appendChild(cta);
+      sec.appendChild(cw);
+
+      const ps = document.createElement('div');
+      ps.className = 'small';
+      ps.style.marginTop='12px';
+      ps.textContent = 'PS: Acesso imediato. Compra 100% segura.';
+      sec.appendChild(ps);
+
+      stageArea.appendChild(sec);
+    }
+  }
+
+  // initial render
+  renderStage();
+
+  // expose for debug
+  window.__quiz = { renderStage, goToNext, get stage(){return stage}, get answers(){return answers} };
+})();
+</script>
+</body>
+</html>
